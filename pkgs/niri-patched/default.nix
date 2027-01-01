@@ -2,12 +2,24 @@
   pkgs,
 }:
 
-pkgs.niri.overrideAttrs (oldAttrs: {
+let
+  version = "26.12";
   src = pkgs.fetchFromGitHub {
     owner = "niri-wm";
     repo = "niri";
-    rev = "6f1a2c5f0e8274223d4204b1f8d6f7f91538967e";
-    sha256 = "sha256-QHyIMGSbCQW8d5qbOrMsm6gem10bO3Au2YLa3alJfHo=";
+    tag = "v${version}";
+    hash = "sha256-wEZbbqNJKD1faBXwjys5UPa6My0rahSmk6VC/nAy2A0=";
+  };
+  cargoHash = "sha256-GlP/o9r1b2xsgH7Op26+zRV5KLZIFfyKJ64Tbe/GRT0=";
+in
+pkgs.niri.overrideAttrs (oldAttrs: {
+  inherit version src cargoHash;
+  # Older nixpkgs `buildRustPackage` computes `cargoDeps` from `cargoHash`
+  # before `overrideAttrs` runs, so override it explicitly as well.
+  cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
+    pname = "niri";
+    inherit version src;
+    hash = cargoHash;
   };
   patches = (oldAttrs.patches or [ ]) ++ [
     # https://github.com/niri-wm/niri/pull/3771
