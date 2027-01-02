@@ -17,6 +17,7 @@ rec {
   overlays = import ./overlays; # nixpkgs overlays
 
   niri-patched = import ./pkgs/niri-patched { inherit pkgs; };
+  niri-patched-test = import ./pkgs/niri-patched-test { inherit pkgs; };
 
   libva-v4l2_request-sofus13 = pkgs.callPackage ./pkgs/libva-v4l2_request-sofus13 { };
 

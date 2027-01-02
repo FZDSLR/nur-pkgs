@@ -1,0 +1,46 @@
+--- a/src/input/touch_gesture.rs
++++ b/src/input/touch_gesture.rs
+@@ -111,7 +111,9 @@
+                 self.niri.touch_active_bind = None;
+                 self.niri.layout.workspace_switch_gesture_end(Some(false));
+                 self.niri.layout.view_offset_gesture_end(Some(false));
+-                self.niri.layout.overview_gesture_end();
++                if self.niri.layout.overview_gesture_end() {
++                    self.niri.queue_redraw_all();
++                }
+             }
+             self.niri.touch_gesture_cumulative = Some((0., 0.));
+             if self.niri.touch_gesture_points.len() >= 3 {
+@@ -675,7 +677,9 @@
+             if let Some(output) = self.niri.layout.view_offset_gesture_end(Some(true)) {
+                 self.niri.queue_redraw(&output);
+             }
+-            self.niri.layout.overview_gesture_end();
++            if self.niri.layout.overview_gesture_end() {
++                self.niri.queue_redraw_all();
++            }
+         }
+ 
+         if let Some(capture) = self.niri.screenshot_ui.pointer_up(Some(slot)) {
+@@ -1495,7 +1499,9 @@
+         // Cancel any ongoing gesture animations.
+         self.niri.layout.workspace_switch_gesture_end(Some(false));
+         self.niri.layout.view_offset_gesture_end(Some(false));
+-        self.niri.layout.overview_gesture_end();
++        if self.niri.layout.overview_gesture_end() {
++            self.niri.queue_redraw_all();
++        }
+ 
+         handle.cancel(self);
+     }
+@@ -1944,7 +1950,9 @@
+             }
+         }
+         ContinuousGestureKind::OverviewToggle => {
+-            state.niri.layout.overview_gesture_end();
++            if state.niri.layout.overview_gesture_end() {
++                state.niri.queue_redraw_all();
++            }
+         }
+         ContinuousGestureKind::Noop => {
+             // No compositor animation to end.
